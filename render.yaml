@@ -20,7 +20,8 @@ services:
       - key: DB_PASSWORD
         sync: false
 
-      # Flyway uses direct port 5432 (not the pooler)
+      # Optional dedicated Flyway connection; defaults to DB_URL/DB_USERNAME/DB_PASSWORD.
+      # Set these when migrations should use the direct port 5432 instead of the pooler.
       - key: FLYWAY_URL
         sync: false
 

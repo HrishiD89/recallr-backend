@@ -1,87 +1,66 @@
 package com.recallr.infrastructure.ai.gemini;
 
-import lombok.Getter;
-import org.springframework.http.HttpStatusCode;
+import dev.langchain4j.data.embedding.Embedding;
+import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
+import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
+import dev.langchain4j.model.output.Response;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
-
-import java.time.Duration;
-import java.util.List;
 
 @Service
 public class GeminiClient implements GeminiApiClient {
 
-    private final WebClient webClient;
-    @Getter
     private final GeminiProperties props;
+    private final ChatLanguageModel chatModel;
+    private final EmbeddingModel embeddingModel;
 
-    public GeminiProperties getProps() { return props; }
-
-    public GeminiClient(WebClient geminiWebClient, GeminiProperties props) {
-        this.webClient = geminiWebClient;
+    public GeminiClient(GeminiProperties props) {
         this.props = props;
+
+        String genModel = (props.getGenerationModel() != null && !props.getGenerationModel().isBlank())
+                ? props.getGenerationModel()
+                : "gemini-1.5-flash";
+
+        this.chatModel = GoogleAiGeminiChatModel.builder()
+                .apiKey(props.getApiKey() != null ? props.getApiKey() : "")
+                .modelName(bareModelName(genModel))
+                .build();
+
+        String embedModel = (props.getEmbeddingModel() != null && !props.getEmbeddingModel().isBlank())
+                ? props.getEmbeddingModel()
+                : "gemini-embedding-2";
+
+        this.embeddingModel = GoogleAiEmbeddingModel.builder()
+                .apiKey(props.getApiKey() != null ? props.getApiKey() : "")
+                .modelName(bareModelName(embedModel))
+                .outputDimensionality(props.getEmbeddingDimensions() > 0 ? props.getEmbeddingDimensions() : 768)
+                .build();
+    }
+
+    /**
+     * langchain4j's Google AI models add the "models/" resource prefix themselves
+     * (both in the URL path and in the embedding request body), so passing
+     * "models/gemini-embedding-2" produces "models/models/..." and Google rejects
+     * the request with "unexpected model name format". Strip it if present.
+     */
+    private static String bareModelName(String modelName) {
+        String trimmed = modelName.trim();
+        return trimmed.startsWith("models/") ? trimmed.substring("models/".length()) : trimmed;
+    }
+
+    public GeminiProperties getProps() {
+        return props;
     }
 
     @Override
     public float[] embedText(String text) {
-        var request = new GeminiEmbedRequest(
-                props.getEmbeddingModel(),
-                new GeminiEmbedRequest.GeminiContent(
-                        List.of(new GeminiEmbedRequest.GeminiPart(text))
-                ),
-                props.getEmbeddingDimensions()
-        );
-
-        GeminiEmbedResponse response = webClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/v1beta/models/gemini-embedding-001:embedContent")
-                        .queryParam("key", props.getApiKey())
-                        .build())
-                .bodyValue(request)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, clientResponse ->
-                        clientResponse.bodyToMono(String.class)
-                                .map(body -> new RuntimeException("Gemini embed error: " + body))
-                )
-                .bodyToMono(GeminiEmbedResponse.class)
-                .timeout(Duration.ofSeconds(30))
-                .block();
-
-        return toFloatArray(response.embedding().values());
+        Response<Embedding> response = embeddingModel.embed(text);
+        return response.content().vector();
     }
 
     @Override
     public String generateAnswer(String prompt) {
-        var request = new GeminiGenerateRequest(
-                List.of(new GeminiGenerateRequest.GeminiContent(
-                        List.of(new GeminiGenerateRequest.GeminiPart(prompt))
-                ))
-        );
-
-        GeminiGenerateResponse response = webClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/v1beta/models/gemini-3.1-flash-lite" +
-                                ":generateContent")
-                        .queryParam("key", props.getApiKey())
-                        .build())
-                .bodyValue(request)
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, clientResponse ->
-                        clientResponse.bodyToMono(String.class)
-                                .map(body -> new RuntimeException("Gemini generate error: " + body))
-                )
-                .bodyToMono(GeminiGenerateResponse.class)
-                .timeout(Duration.ofSeconds(30))
-                .block();
-
-        return response.candidates().get(0).content().parts().get(0).text();
-    }
-
-    private float[] toFloatArray(List<Double> values) {
-        float[] arr = new float[values.size()];
-        for (int i = 0; i < values.size(); i++) {
-            arr[i] = values.get(i).floatValue();
-        }
-        return arr;
+        return chatModel.generate(prompt);
     }
 }
