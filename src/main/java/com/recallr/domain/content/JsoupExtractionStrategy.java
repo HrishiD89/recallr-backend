@@ -19,8 +19,16 @@ public class JsoupExtractionStrategy implements ExtractionStrategy {
             "log in", "log-in", "join medium"
     );
 
+    private final OutboundUrlGuard urlGuard;
+
+    public JsoupExtractionStrategy(OutboundUrlGuard urlGuard) {
+        this.urlGuard = urlGuard;
+    }
+
     @Override
     public String extract(String url) throws Exception {
+        urlGuard.validate(url);
+
         Document doc = Jsoup.connect(url)
                 .userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
                 .timeout(10000)

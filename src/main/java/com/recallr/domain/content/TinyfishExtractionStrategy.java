@@ -4,22 +4,30 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import java.time.Duration;
 import java.util.List;
 
 @Component
 public class TinyfishExtractionStrategy implements ExtractionStrategy {
 
+    private static final Duration BLOCK_TIMEOUT = Duration.ofSeconds(20);
+
     private final WebClient.Builder webClientBuilder;
+    private final OutboundUrlGuard urlGuard;
     private final String apiKey;
 
     public TinyfishExtractionStrategy(WebClient.Builder webClientBuilder,
+                                      OutboundUrlGuard urlGuard,
                                       @Value("${tinyfish.api.key:}") String apiKey) {
         this.webClientBuilder = webClientBuilder;
+        this.urlGuard = urlGuard;
         this.apiKey = apiKey;
     }
 
     @Override
     public String extract(String url) throws Exception {
+        urlGuard.validate(url);
+
         // If the user hasn't configured an API key, we skip this fallback
         if (apiKey == null || apiKey.trim().isEmpty()) {
             return "";
@@ -38,7 +46,7 @@ public class TinyfishExtractionStrategy implements ExtractionStrategy {
                 .bodyValue(requestBody)
                 .retrieve()
                 .bodyToMono(TinyfishResponse.class)
-                .block();
+                .block(BLOCK_TIMEOUT);
 
         // Safe extraction of the first result without using stream filters
         if (response != null && response.getResults() != null) {

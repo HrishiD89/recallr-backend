@@ -18,9 +18,11 @@ public class ContentMetadataResolver {
     private static final Logger log = LoggerFactory.getLogger(ContentMetadataResolver.class);
 
     private final RestTemplate restTemplate;
+    private final OutboundUrlGuard urlGuard;
 
-    public ContentMetadataResolver(RestTemplate restTemplate) {
+    public ContentMetadataResolver(RestTemplate restTemplate, OutboundUrlGuard urlGuard) {
         this.restTemplate = restTemplate;
+        this.urlGuard = urlGuard;
     }
 
     private static final Pattern YOUTUBE_WATCH = Pattern.compile(
@@ -97,6 +99,10 @@ public class ContentMetadataResolver {
     }
 
     private ScrapedPageInfo scrapePage(String url) {
+        // Outside the try block on purpose: a blocked URL must surface as 400, not
+        // as an empty scrape that silently stores a bookmark with no metadata.
+        urlGuard.validate(url);
+
         ScrapedPageInfo info = new ScrapedPageInfo();
         try {
             Document doc = Jsoup.connect(url)
