@@ -28,6 +28,8 @@
     </scm>
     <properties>
         <java.version>21</java.version>
+        <!-- Spring Boot 3.3.0 pins Lombok 1.18.32, which crashes on JDK 23+ -->
+        <lombok.version>1.18.48</lombok.version>
     </properties>
     <dependencies>
         <dependency>
@@ -131,6 +133,14 @@
                 <configuration>
                     <source>21</source>
                     <target>21</target>
+                    <!-- JDK 23+ ignores annotation processors on the classpath; name Lombok explicitly -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
         </plugins>
