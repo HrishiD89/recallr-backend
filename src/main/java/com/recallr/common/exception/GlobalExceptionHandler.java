@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.SQLException;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -29,9 +30,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidationErrors(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(error -> error.getField() + " " + error.getDefaultMessage())
+                .orElse("Invalid input");
         return ResponseEntity
                 .badRequest()
-                .body(Map.of("error", "Invalid input"));
+                .body(Map.of("error", message));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
@@ -50,6 +55,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<?> handleDataIntegrity(DataIntegrityViolationException ex) {
+        // SQLState 22001 = value too long for column: a client error, not a duplicate.
+        if (ex.getMostSpecificCause() instanceof SQLException sql
+                && "22001".equals(sql.getSQLState())) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of("error", "Field value too long for its column"));
+        }
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(Map.of("error", "Resource already exists"));
