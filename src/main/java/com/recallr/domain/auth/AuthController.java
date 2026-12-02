@@ -79,11 +79,6 @@ public class AuthController {
         return ResponseEntity.ok(new AuthResponse(token, null));
     }
 
-    @GetMapping("/greeting")
-    public ResponseEntity<String> greeting(){
-        return ResponseEntity.ok("Hello");
-    }
-
     @GetMapping("/me")
     public ResponseEntity<UserResponseDTO> getMe(Authentication auth) {
         if (auth == null || auth.getName() == null || auth.getName().isBlank()) {

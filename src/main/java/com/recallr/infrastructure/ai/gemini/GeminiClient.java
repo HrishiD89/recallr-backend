@@ -11,13 +11,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class GeminiClient implements GeminiApiClient {
 
-    private final GeminiProperties props;
     private final ChatLanguageModel chatModel;
     private final EmbeddingModel embeddingModel;
 
     public GeminiClient(GeminiProperties props) {
-        this.props = props;
-
         String genModel = (props.getGenerationModel() != null && !props.getGenerationModel().isBlank())
                 ? props.getGenerationModel()
                 : "gemini-1.5-flash";
@@ -47,10 +44,6 @@ public class GeminiClient implements GeminiApiClient {
     private static String bareModelName(String modelName) {
         String trimmed = modelName.trim();
         return trimmed.startsWith("models/") ? trimmed.substring("models/".length()) : trimmed;
-    }
-
-    public GeminiProperties getProps() {
-        return props;
     }
 
     @Override
