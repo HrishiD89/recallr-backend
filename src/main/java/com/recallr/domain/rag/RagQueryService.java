@@ -73,7 +73,12 @@ public class RagQueryService {
     private List<RagSearchResult> citedSources(String answer, List<RagSearchResult> relevant) {
         Set<Integer> cited = new HashSet<>();
         Matcher m = CITATION_PATTERN.matcher(answer);
-        while (m.find()) cited.add(Integer.parseInt(m.group(1)));
+        while (m.find()) {
+            String digits = m.group(1);
+            if (digits.length() > 2) continue;
+            int idx = Integer.parseInt(digits);
+            if (idx >= 1 && idx <= relevant.size()) cited.add(idx);
+        }
 
         List<RagSearchResult> citedMatches = IntStream.range(0, relevant.size())
                 .filter(i -> cited.contains(i + 1))
