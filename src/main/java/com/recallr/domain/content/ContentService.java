@@ -1,5 +1,6 @@
 package com.recallr.domain.content;
 
+import com.recallr.domain.content.extraction.ExtractionResult;
 import com.recallr.event.ContentCreatedEvent;
 
 import com.recallr.domain.auth.User;
@@ -15,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
-public class ContentManagementService {
+public class ContentService {
 
     private final ContentRepository contentRepository;
     private final ExtractedDocumentRepository extractedDocumentRepository;
@@ -26,7 +27,7 @@ public class ContentManagementService {
     private final ApplicationEventPublisher eventPublisher;
     private final QuotaService quotaService;
 
-    public ContentManagementService(ContentRepository contentRepository,
+    public ContentService(ContentRepository contentRepository,
                                     ExtractedDocumentRepository extractedDocumentRepository,
                                     JdbcTemplate jdbcTemplate,
                                     ContentMetadataResolver resolver,
@@ -45,7 +46,7 @@ public class ContentManagementService {
     }
 
     @Transactional
-    public ContentResponseDTO save(ContentRequestDTO request, User user) {
+    public ContentResponse save(ContentRequest request, User user) {
         quotaService.checkAndIncrementBookmarkLimit(user);
 
         java.util.Optional<Content> existingOpt = contentRepository.findByUrlAndUser(request.url(), user);
@@ -96,7 +97,7 @@ public class ContentManagementService {
     }
 
     @Transactional(readOnly = true)
-    public List<ContentResponseDTO> findAll(User user) {
+    public List<ContentResponse> findAll(User user) {
         return contentRepository
                 .findByUserOrderByCreatedAtDesc(user)
                 .stream()
@@ -105,7 +106,7 @@ public class ContentManagementService {
     }
 
     @Transactional(readOnly = true)
-    public ContentResponseDTO findById(Long id, User user) {
+    public ContentResponse findById(Long id, User user) {
         Content content = contentRepository.findByIdAndUser(id, user)
                 .orElseThrow(() -> new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Content not found"));
         return toDTO(content);
@@ -123,7 +124,7 @@ public class ContentManagementService {
     }
 
     @Transactional
-    public ContentResponseDTO toggleRead(Long id, User user) {
+    public ContentResponse toggleRead(Long id, User user) {
         Content content = contentRepository.findByIdAndUser(id, user)
                 .orElseThrow(() -> new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Content not found"));
         content.setRead(!content.isRead());
@@ -131,8 +132,8 @@ public class ContentManagementService {
         return toDTO(content);
     }
 
-    private ContentResponseDTO toDTO(Content c) {
-        return new ContentResponseDTO(
+    private ContentResponse toDTO(Content c) {
+        return new ContentResponse(
                 c.getId(),
                 c.getUrl(),
                 c.getEmbedUrl(),

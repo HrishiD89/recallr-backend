@@ -1,5 +1,9 @@
 package com.recallr.domain.content;
 
+import com.recallr.domain.content.extraction.ArticleExtractor;
+import com.recallr.domain.content.extraction.ExtractionResult;
+import com.recallr.domain.content.extraction.YoutubeTranscriptExtractor;
+
 import org.springframework.stereotype.Service;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -7,13 +11,13 @@ import java.util.regex.Pattern;
 @Service
 public class TextExtractionService {
 
-    private final ArticleExtractionStrategy articleExtractionStrategy;
-    private final YoutubeTranscriptStrategy youtubeTranscriptStrategy;
+    private final ArticleExtractor articleTextExtractor;
+    private final YoutubeTranscriptExtractor youtubeTranscriptExtractor;
 
-    public TextExtractionService(ArticleExtractionStrategy articleExtractionStrategy,
-                                 YoutubeTranscriptStrategy youtubeTranscriptStrategy) {
-        this.articleExtractionStrategy = articleExtractionStrategy;
-        this.youtubeTranscriptStrategy = youtubeTranscriptStrategy;
+    public TextExtractionService(ArticleExtractor articleTextExtractor,
+                                 YoutubeTranscriptExtractor youtubeTranscriptExtractor) {
+        this.articleTextExtractor = articleTextExtractor;
+        this.youtubeTranscriptExtractor = youtubeTranscriptExtractor;
     }
 
     private static final Pattern YOUTUBE_WATCH = Pattern.compile(
@@ -27,14 +31,14 @@ public class TextExtractionService {
                 String text = "";
                 if (m.find()) {
                     try {
-                        text = youtubeTranscriptStrategy.extract(m.group(1));
+                        text = youtubeTranscriptExtractor.extract(m.group(1));
                     } catch (Exception e) {
                         text = "";
                     }
                 }
                 yield new ExtractionResult(text, "YOUTUBE_TRANSCRIPT");
             }
-            case ARTICLE -> articleExtractionStrategy.extractWithSource(url);
+            case ARTICLE -> articleTextExtractor.extractWithSource(url);
             default -> new ExtractionResult("", "NONE");
         };
     }

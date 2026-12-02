@@ -1,4 +1,6 @@
-package com.recallr.domain.content;
+package com.recallr.domain.content.extraction;
+
+import com.recallr.domain.content.OutboundUrlGuard;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -7,7 +9,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.time.Duration;
 
 @Component
-public class JinaExtractionStrategy implements ExtractionStrategy {
+public class JinaExtractor implements TextExtractor {
 
     private static final Duration BLOCK_TIMEOUT = Duration.ofSeconds(20);
 
@@ -15,7 +17,7 @@ public class JinaExtractionStrategy implements ExtractionStrategy {
     private final OutboundUrlGuard urlGuard;
     private final String apiKey;
 
-    public JinaExtractionStrategy(WebClient.Builder webClientBuilder,
+    public JinaExtractor(WebClient.Builder webClientBuilder,
                                   OutboundUrlGuard urlGuard,
                                   @Value("${jina.api.key:}") String apiKey) {
         this.webClientBuilder = webClientBuilder;

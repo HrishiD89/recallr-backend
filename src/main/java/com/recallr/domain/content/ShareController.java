@@ -19,9 +19,9 @@ import java.util.UUID;
 public class ShareController {
 
     private final UserRepository userRepository;
-    private final ContentManagementService contentService;
+    private final ContentService contentService;
 
-    public ShareController(UserRepository userRepository, ContentManagementService contentService) {
+    public ShareController(UserRepository userRepository, ContentService contentService) {
         this.userRepository = userRepository;
         this.contentService = contentService;
     }
@@ -44,7 +44,7 @@ public class ShareController {
     }
 
     @GetMapping("/{token}")
-    public ResponseEntity<List<ContentResponseDTO>> view(@PathVariable String token) {
+    public ResponseEntity<List<ContentResponse>> view(@PathVariable String token) {
         User user = userRepository.findByShareToken(token)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid link"));
         return ResponseEntity.ok(contentService.findAll(user));

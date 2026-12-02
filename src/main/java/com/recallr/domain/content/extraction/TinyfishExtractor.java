@@ -1,4 +1,6 @@
-package com.recallr.domain.content;
+package com.recallr.domain.content.extraction;
+
+import com.recallr.domain.content.OutboundUrlGuard;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -8,7 +10,7 @@ import java.time.Duration;
 import java.util.List;
 
 @Component
-public class TinyfishExtractionStrategy implements ExtractionStrategy {
+public class TinyfishExtractor implements TextExtractor {
 
     private static final Duration BLOCK_TIMEOUT = Duration.ofSeconds(20);
 
@@ -16,7 +18,7 @@ public class TinyfishExtractionStrategy implements ExtractionStrategy {
     private final OutboundUrlGuard urlGuard;
     private final String apiKey;
 
-    public TinyfishExtractionStrategy(WebClient.Builder webClientBuilder,
+    public TinyfishExtractor(WebClient.Builder webClientBuilder,
                                       OutboundUrlGuard urlGuard,
                                       @Value("${tinyfish.api.key:}") String apiKey) {
         this.webClientBuilder = webClientBuilder;

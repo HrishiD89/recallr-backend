@@ -1,4 +1,4 @@
-package com.recallr.domain.content;
+package com.recallr.domain.content.extraction;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.thoroldvix.api.*;
@@ -9,18 +9,17 @@ import org.springframework.stereotype.Component;
 import java.util.stream.Collectors;
 
 @Component
-public class YoutubeTranscriptStrategy implements ExtractionStrategy {
+public class YoutubeTranscriptExtractor {
 
-    private static final Logger log = LoggerFactory.getLogger(YoutubeTranscriptStrategy.class);
+    private static final Logger log = LoggerFactory.getLogger(YoutubeTranscriptExtractor.class);
 
     private final ObjectMapper objectMapper;
 
-    public YoutubeTranscriptStrategy(ObjectMapper objectMapper) {
+    public YoutubeTranscriptExtractor(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
-    @Override
-    public String extract(String videoId) throws Exception {
+    public String extract(String videoId) {
         try {
             YoutubeTranscriptApi api = TranscriptApiFactory.createDefault();
             TranscriptList transcripts = api.listTranscripts(videoId);
@@ -33,13 +32,9 @@ public class YoutubeTranscriptStrategy implements ExtractionStrategy {
                     .collect(Collectors.joining(" "));
 
         } catch (Exception e) {
-            log.warn("YoutubeTranscriptStrategy failed videoId={} reason={}", videoId, e.getMessage());
+            log.warn("YoutubeTranscriptExtractor failed videoId={} reason={}", videoId, e.getMessage());
             return "";
         }
     }
 
-    @Override
-    public String name() {
-        return "YOUTUBE_TRANSCRIPT";
-    }
 }

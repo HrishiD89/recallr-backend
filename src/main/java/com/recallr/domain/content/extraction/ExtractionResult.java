@@ -1,4 +1,4 @@
-package com.recallr.domain.content;
+package com.recallr.domain.content.extraction;
 
 public record ExtractionResult(String text, String extractedVia) {
     public boolean hasContent() {

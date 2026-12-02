@@ -23,17 +23,17 @@ import java.util.List;
 @RequestMapping("/api/v1/content")
 public class ContentController {
 
-    private final ContentManagementService contentService;
+    private final ContentService contentService;
     private final UserRepository userRepository;
 
-    public ContentController(ContentManagementService contentService, UserRepository userRepository) {
+    public ContentController(ContentService contentService, UserRepository userRepository) {
         this.contentService = contentService;
         this.userRepository = userRepository;
     }
 
     @PostMapping
-    public ResponseEntity<ContentResponseDTO> save(
-            @Valid @RequestBody ContentRequestDTO request,
+    public ResponseEntity<ContentResponse> save(
+            @Valid @RequestBody ContentRequest request,
             Authentication auth
     ) {
         User user = currentUser(auth);
@@ -41,13 +41,13 @@ public class ContentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ContentResponseDTO>> getAll(Authentication auth) {
+    public ResponseEntity<List<ContentResponse>> getAll(Authentication auth) {
         User user = currentUser(auth);
         return ResponseEntity.ok(contentService.findAll(user));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ContentResponseDTO> getById(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ContentResponse> getById(@PathVariable Long id, Authentication auth) {
         User user = currentUser(auth);
         return ResponseEntity.ok(contentService.findById(id, user));
     }
@@ -60,7 +60,7 @@ public class ContentController {
     }
 
     @PatchMapping("/{id}/read")
-    public ResponseEntity<ContentResponseDTO> toggleRead(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ContentResponse> toggleRead(@PathVariable Long id, Authentication auth) {
         User user = currentUser(auth);
         return ResponseEntity.ok(contentService.toggleRead(id, user));
     }

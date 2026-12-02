@@ -2,7 +2,7 @@ package com.recallr.domain.content;
 
 import java.time.LocalDateTime;
 
-public record ContentResponseDTO(
+public record ContentResponse(
         Long id,
         String url,
         String embedUrl,

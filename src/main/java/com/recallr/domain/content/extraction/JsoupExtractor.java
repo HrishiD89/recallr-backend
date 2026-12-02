@@ -1,4 +1,6 @@
-package com.recallr.domain.content;
+package com.recallr.domain.content.extraction;
+
+import com.recallr.domain.content.OutboundUrlGuard;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -9,7 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-public class JsoupExtractionStrategy implements ExtractionStrategy {
+public class JsoupExtractor implements TextExtractor {
 
     private static final List<String> PAYWALL_SIGNALS = List.of(
             "member-only", "not a medium member", "sign up", "sign in",
@@ -21,7 +23,7 @@ public class JsoupExtractionStrategy implements ExtractionStrategy {
 
     private final OutboundUrlGuard urlGuard;
 
-    public JsoupExtractionStrategy(OutboundUrlGuard urlGuard) {
+    public JsoupExtractor(OutboundUrlGuard urlGuard) {
         this.urlGuard = urlGuard;
     }
 

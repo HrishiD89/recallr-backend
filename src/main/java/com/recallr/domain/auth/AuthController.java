@@ -80,7 +80,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserResponseDTO> getMe(Authentication auth) {
+    public ResponseEntity<UserResponse> getMe(Authentication auth) {
         if (auth == null || auth.getName() == null || auth.getName().isBlank()) {
             return ResponseEntity.status(401).build();
         }
@@ -95,7 +95,7 @@ public class AuthController {
         long totalBookmarks = contentRepository.countByUser(user);
         long totalRagQueries = userQuotaRepository.sumRagQueriesByUser(user);
 
-        return ResponseEntity.ok(new UserResponseDTO(
+        return ResponseEntity.ok(new UserResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getTier(),

@@ -2,7 +2,7 @@ package com.recallr.domain.auth;
 
 import com.recallr.domain.quota.UserTier;
 
-public record UserResponseDTO(
+public record UserResponse(
         Long id,
         String username,
         UserTier tier,
