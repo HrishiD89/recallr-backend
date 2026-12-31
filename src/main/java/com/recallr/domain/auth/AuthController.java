@@ -63,7 +63,8 @@ public class AuthController {
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<AuthResponse> signin(@Valid @RequestBody AuthRequest request){
+    // No @Valid: format rules are for new accounts; here a bad password is just a 401.
+    public ResponseEntity<AuthResponse> signin(@RequestBody AuthRequest request){
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.username(),

@@ -49,4 +49,5 @@ docs/
 # Local agent tooling
 .agents/
 .claude/
+.hermes/
 skills-lock.json

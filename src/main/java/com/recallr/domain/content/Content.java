@@ -3,7 +3,6 @@ package com.recallr.domain.content;
 import com.recallr.common.util.TsidGenerator;
 import com.recallr.domain.auth.User;
 
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.GenericGenerator;
 
 import jakarta.persistence.Column;
@@ -55,9 +54,8 @@ public class Content {
     @Column(nullable = false)
     private boolean read;
 
-    @CreationTimestamp
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -66,7 +64,8 @@ public class Content {
     @Column(length = 512)
     private String author;
 
-    @Column(length = 2048)
+    // Holds the full text for notes.
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "word_count")
