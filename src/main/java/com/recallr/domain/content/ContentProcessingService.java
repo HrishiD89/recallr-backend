@@ -2,7 +2,7 @@ package com.recallr.domain.content;
 
 import com.recallr.domain.rag.TextChunker;
 
-import com.recallr.infrastructure.ai.gemini.GeminiApiClient;
+import com.recallr.infrastructure.ai.AiClient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,18 +21,18 @@ public class ContentProcessingService {
     private final ContentRepository contentRepository;
     private final ExtractedDocumentRepository extractedDocumentRepository;
     private final TextChunker textChunker;
-    private final GeminiApiClient geminiClient;
+    private final AiClient aiClient;
     private final JdbcTemplate jdbcTemplate;
 
     public ContentProcessingService(ContentRepository contentRepository,
                                     ExtractedDocumentRepository extractedDocumentRepository,
                                     TextChunker textChunker,
-                                    GeminiApiClient geminiClient,
+                                    AiClient aiClient,
                                     JdbcTemplate jdbcTemplate) {
         this.contentRepository = contentRepository;
         this.extractedDocumentRepository = extractedDocumentRepository;
         this.textChunker = textChunker;
-        this.geminiClient = geminiClient;
+        this.aiClient = aiClient;
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -62,7 +62,7 @@ public class ContentProcessingService {
 
             for (int i = 0; i < chunks.size(); i++) {
                 String chunkText = chunks.get(i);
-                float[] vector = geminiClient.embedText(chunkText);
+                float[] vector = aiClient.embed(chunkText);
                 String vectorString = Arrays.toString(vector);
 
                 jdbcTemplate.update(sql, contentId, userId, i, chunkText, vectorString);

@@ -1,6 +1,6 @@
 package com.recallr.domain.content;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record ContentResponse(
         Long id,
@@ -11,7 +11,7 @@ public record ContentResponse(
         ContentType type,
         ProcessingStatus processingStatus,
         boolean read,
-        LocalDateTime createdAt,
+        Instant createdAt,
         String author,
         String description,
         Integer wordCount

@@ -47,7 +47,10 @@ public class ShareController {
     public ResponseEntity<List<ContentResponse>> view(@PathVariable String token) {
         User user = userRepository.findByShareToken(token)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid link"));
-        return ResponseEntity.ok(contentService.findAll(user));
+        return ResponseEntity.ok(contentService.findAll(user).stream()
+                // Notes come from private chats, so the public link leaves them out.
+                .filter(c -> c.type() != ContentType.NOTE)
+                .toList());
     }
 
     @DeleteMapping("/revoke")

@@ -39,8 +39,12 @@ services:
         sync: false
 
       # ── External APIs ─────────────────────────────────────────────────────
-      - key: GEMINI_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
+
+      # Encrypts users' own API keys. Changing it makes saved keys unreadable.
+      - key: AI_KEY_SECRET
+        generateValue: true
 
       - key: JINA_API_KEY
         sync: false

@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface ContentRepository extends JpaRepository<Content, Long> {
     List<Content> findByUserOrderByCreatedAtDesc(User user);
+    List<Content> findByIdInAndUser(List<Long> ids, User user);
     Optional<Content> findByIdAndUser(Long id, User user);
     List<Content> findByUserAndTagsContaining(User user, Tag tag);
     Optional<Content> findByUrlAndUser(String url, User user);

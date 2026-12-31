@@ -2,7 +2,7 @@ package com.recallr.domain.quota;
 
 import com.recallr.domain.auth.User;
 
-import org.springframework.dao.DataIntegrityViolationException;
+import com.github.f4b6a3.tsid.TsidCreator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,22 +26,11 @@ public class QuotaService {
     public UserQuota getOrCreateTodayQuota(User user) {
         LocalDate today = LocalDate.now();
 
-        // 1. Try to find the quota
         return quotaRepository.findByUserAndQuotaDate(user, today)
                 .orElseGet(() -> {
-                    try {
-                        // 2. If not found, create a new one
-                        UserQuota newQuota = new UserQuota(user, today);
-                        return quotaRepository.saveAndFlush(newQuota);
-                    } catch (DataIntegrityViolationException ex) {
-                        // Concurrency safeguard: if another thread created it concurrently,
-                        // reload and return the existing row
-                        return quotaRepository.findByUserAndQuotaDate(user, today)
-                                .orElseThrow(() -> new ResponseStatusException(
-                                        HttpStatus.INTERNAL_SERVER_ERROR,
-                                        "Could not resolve quota due to a database conflict."
-                                ));
-                    }
+                    // Does nothing if a parallel request created it first.
+                    quotaRepository.createIfMissing(TsidCreator.getTsid().toLong(), user.getId(), today);
+                    return quotaRepository.findByUserAndQuotaDate(user, today).orElseThrow();
                 });
     }
 
@@ -52,15 +41,12 @@ public class QuotaService {
         }
 
         UserQuota quota = getOrCreateTodayQuota(user);
-        if (quota.getBookmarkSavesUsed() >= BOOKMARK_LIMIT_FREE) {
+        if (quotaRepository.useBookmarkSave(quota.getId(), BOOKMARK_LIMIT_FREE) == 0) {
             throw new ResponseStatusException(
                     HttpStatus.TOO_MANY_REQUESTS,
                     "Daily bookmark limit reached (" + BOOKMARK_LIMIT_FREE + "/day)"
             );
         }
-
-        quota.setBookmarkSavesUsed(quota.getBookmarkSavesUsed() + 1);
-        quotaRepository.save(quota);
     }
 
     @Transactional
@@ -70,14 +56,11 @@ public class QuotaService {
         }
 
         UserQuota quota = getOrCreateTodayQuota(user);
-        if (quota.getRagQueriesUsed() >= RAG_LIMIT_FREE) {
+        if (quotaRepository.useRagQuery(quota.getId(), RAG_LIMIT_FREE) == 0) {
             throw new ResponseStatusException(
                     HttpStatus.TOO_MANY_REQUESTS,
                     "Daily RAG query limit reached (" + RAG_LIMIT_FREE + "/day)"
             );
         }
-
-        quota.setRagQueriesUsed(quota.getRagQueriesUsed() + 1);
-        quotaRepository.save(quota);
     }
 }

@@ -10,7 +10,10 @@ public record RagQueryRequest(
 
         @Min(1)
         @Max(20)
-        Integer topK
+        Integer topK,
+
+        // Limits the search to one saved item; null searches the whole library.
+        Long contentId
 ) {
     public int effectiveTopK() {
         return topK == null ? 8 : topK;

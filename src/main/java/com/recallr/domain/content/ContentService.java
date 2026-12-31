@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ContentService {
@@ -49,7 +51,7 @@ public class ContentService {
     public ContentResponse save(ContentRequest request, User user) {
         quotaService.checkAndIncrementBookmarkLimit(user);
 
-        java.util.Optional<Content> existingOpt = contentRepository.findByUrlAndUser(request.url(), user);
+        Optional<Content> existingOpt = contentRepository.findByUrlAndUser(request.url(), user);
         if (existingOpt.isPresent()) {
             Content existing = existingOpt.get();
             if (existing.getProcessingStatus() != ProcessingStatus.READY) {
@@ -93,6 +95,22 @@ public class ContentService {
                 user.getId()
         ));
 
+        return toDTO(saved);
+    }
+
+    /** Saves text written in chat as a library item, so later questions can search and cite it. */
+    @Transactional
+    public ContentResponse saveNote(String title, String text, User user) {
+        quotaService.checkAndIncrementBookmarkLimit(user);
+
+        Content note = new Content();
+        note.setTitle(title);
+        note.setDescription(text);
+        note.setType(ContentType.NOTE);
+        note.setUser(user);
+        Content saved = contentRepository.save(note);
+
+        eventPublisher.publishEvent(new ContentCreatedEvent(saved.getId(), text, "CHAT", user.getId()));
         return toDTO(saved);
     }
 
@@ -142,7 +160,8 @@ public class ContentService {
                 c.getType(),
                 c.getProcessingStatus(),
                 c.isRead(),
-                c.getCreatedAt(),
+                // Stored without a zone, in server time. Browsers need the exact moment.
+                c.getCreatedAt().atZone(ZoneId.systemDefault()).toInstant(),
                 c.getAuthor(),
                 c.getDescription(),
                 c.getWordCount()
